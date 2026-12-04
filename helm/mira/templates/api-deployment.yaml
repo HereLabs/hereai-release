@@ -1,0 +1,187 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mira-api
+  labels:
+    app: mira-api
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  progressDeadlineSeconds: 900
+  selector:
+    matchLabels:
+      app: mira-api
+  template:
+    metadata:
+      labels:
+        app: mira-api
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+      initContainers:
+        - name: wait-for-postgres
+          image: "docker.io/library/postgres:16-alpine"
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - 'until pg_isready -h mira-postgres -p 5432 -U "$PGUSER" -d "$PGDATABASE"; do sleep 2; done'
+          env:
+            - name: PGUSER
+              value: "mira"
+            - name: PGDATABASE
+              value: "mira"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 8Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+      containers:
+        - name: api
+          image: "ghcr.io/herelabs/hereai-release:{{ .Chart.AppVersion }}"
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            appArmorProfile:
+              type: Unconfined
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: Lurnet__Activation__Required
+              value: "true"
+            - name: Lurnet__Activation__InstanceName
+              value: ""
+            - name: Lurnet__Activation__HubUrl
+              value: {{ required "Set activation.hubUrl to your Subscription Hub HTTPS URL" .Values.activation.hubUrl | quote }}
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: Lurnet__BehindReverseProxy
+              value: "true"
+            - name: Lurnet__Workers__InProcess
+              value: "true"
+            - name: Lurnet__Channels__Telegram__PollingEnabled
+              value: "true"
+            - name: Lurnet__WebsiteIngestion__CrawlerEnabled
+              value: "false"
+            - name: Lurnet__Connect__Explorer__AllowPrivateNetworkHosts
+              value: "false"
+            - name: Lurnet__AutoPilot__AllowAutoSend
+              value: "false"
+            - name: Lurnet__Orleans__Enabled
+              value: "false"
+            - name: Lurnet__Orleans__ClientEnabled
+              value: "false"
+            - name: Lurnet__Orleans__Clustering
+              value: "localhost"
+            - name: Lurnet__Orleans__ClusterId
+              value: "mira"
+            - name: Lurnet__Orleans__ServiceId
+              value: "mira"
+            - name: Lurnet__Orleans__SiloPort
+              value: "11111"
+            - name: Lurnet__Orleans__GatewayPort
+              value: "30000"
+            - name: Lurnet__Playbooks__Executor__Engine
+              value: "poller"
+            - name: Lurnet__Database__MigrateOnStartup
+              value: "true"
+            - name: Lurnet__DataProtection__KeyPath
+              value: /keys
+            - name: ConnectorStorage__Root
+              value: /blobs
+            - name: Lurnet__Spa__RootPath
+              value: /app/wwwroot
+            - name: Lurnet__PublicBaseUrl
+              value: {{ printf "https://%s" (required "Set host to your Mira hostname" .Values.host) | quote }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: postgres-password
+            - name: ConnectionStrings__Postgres
+              value: "Host=mira-postgres;Port=5432;Database=mira;Username=mira;Password=$(POSTGRES_PASSWORD)"
+            - name: Lurnet__Generator__ReplyModelPolicyJson
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: reply-model-policy-json
+                  optional: true
+            - name: Lurnet__Generator__ModelPolicyJson
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: model-policy-json
+                  optional: true
+            - name: Lurnet__Generator__ArchitectModelPolicyJson
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: architect-model-policy-json
+                  optional: true
+            - name: MIRA_LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: llm-api-key
+                  optional: true
+            - name: Lurnet__Channels__Email__Provider
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: email-provider
+                  optional: true
+          volumeMounts:
+            - name: keys
+              mountPath: /keys
+            - name: blobs
+              mountPath: /blobs
+          startupProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: http
+            periodSeconds: 15
+            failureThreshold: 4
+          resources:
+            limits:
+              memory: 2Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+      volumes:
+        - name: keys
+          persistentVolumeClaim:
+            claimName: mira-keys
+        - name: blobs
+          persistentVolumeClaim:
+            claimName: mira-blobs
