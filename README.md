@@ -2,6 +2,14 @@
 
 Official application images are distributed through GitHub Container Registry. Each stable release has a full version tag.
 
+To pull the newest stable release without a GHCR login, use:
+
+```sh
+docker pull --platform linux/amd64 ghcr.io/herelabs/hereai-release:latest
+```
+
+The `latest` tag moves when a newer stable version is published. Use a full version tag to keep an installation on a specific release.
+
 ## Install 1.3.1
 
 The public application image runs on Linux AMD64. Pull it without a registry login:
