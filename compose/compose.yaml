@@ -1,0 +1,68 @@
+name: mira
+services:
+  api:
+    image: ghcr.io/herelabs/hereai-release:1.3.1
+    platform: linux/amd64
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Lurnet__BehindReverseProxy: "true"
+      Lurnet__Workers__InProcess: "true"
+      Lurnet__Channels__Telegram__PollingEnabled: "true"
+      Lurnet__WebsiteIngestion__CrawlerEnabled: "true"
+      Lurnet__Activation__Required: "true"
+      Lurnet__Activation__HubUrl: ${MIRA_SUBSCRIPTION_HUB_URL:?Set the Subscription Hub HTTPS URL}
+      Lurnet__Auth__SignupEnabled: "false"
+      Lurnet__Database__MigrateOnStartup: "true"
+      Lurnet__PublicBaseUrl: https://${DOMAIN:?Set the public hostname}
+      Lurnet__DataProtection__KeyPath: /keys
+      Lurnet__Spa__RootPath: /app/wwwroot
+      ConnectorStorage__Root: /blobs
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=mira;Username=mira;Password=${POSTGRES_PASSWORD:?Set a random hexadecimal database password}
+    volumes:
+      - dp-keys:/keys
+      - blobs:/blobs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mira
+      POSTGRES_DB: mira
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a random hexadecimal database password}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "mira", "-d", "mira"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  caddy:
+    image: caddy:2.11
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set the public hostname}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  dp-keys:
+  blobs:
+  pg-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,14 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mira-api
+  labels:
+    app: mira-api
+spec:
+  selector:
+    app: mira-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

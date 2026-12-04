@@ -1,0 +1,9 @@
+host: ""
+activation:
+  hubUrl: ""
+ingress:
+  className: traefik
+  tlsSecret: mira-tls
+existingSecret: mira-secrets
+# Leave empty to use the cluster's default StorageClass.
+storageClassName: ""
