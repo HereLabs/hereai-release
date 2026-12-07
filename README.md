@@ -23,14 +23,13 @@ Collect these first. Each one says where it comes from and when you need it.
 | --- | --- | --- |
 | A Linux AMD64 server, or a Kubernetes cluster with Linux AMD64 nodes | Your infrastructure. For a pilot on one server, start with 2 vCPUs and 4 GB of memory. | Step 1 |
 | A public DNS hostname for Mira, such as `mira.example.com` | Your DNS provider. Point it at the server or at your ingress controller. | Step 1 |
-| The HTTPS address of the Subscription Hub | HereAI supplies it for your installation. | Step 1 |
 | A subscription purchase key | Your Mira Subscription order on Alibaba Cloud Marketplace. It is the **Product authorization code** in the order details. | Step 3 |
 | A model provider API key, for example from OpenAI | Your own model provider account. | Step 4 |
 
 Mira needs outbound HTTPS from the server to:
 
 - `ghcr.io` and Docker Hub, to download images.
-- The Subscription Hub, for activation and periodic subscription checks.
+- `subs.hereai.ai`, the HereAI Subscription Hub, for activation and periodic subscription checks.
 - Your model provider, once a model is connected.
 - `api.telegram.org`, if you connect a Telegram bot.
 - Let's Encrypt, for the automatic certificate in the Docker Compose installation.
@@ -51,12 +50,11 @@ cp .env.example .env
 openssl rand -hex 32
 ```
 
-Open `.env` in an editor and fill in all three values.
+Open `.env` in an editor and fill in both values.
 
 | Setting | Value |
 | --- | --- |
 | `DOMAIN` | Your hostname without `https://`, for example `mira.example.com`. |
-| `MIRA_SUBSCRIPTION_HUB_URL` | The Subscription Hub address, starting with `https://`. |
 | `POSTGRES_PASSWORD` | The 64-character value printed by `openssl rand -hex 32` above. |
 
 Keep `.env` private and keep a copy in your password manager. The database password is set when the database is first created. Changing it in `.env` later locks Mira out of its database.
@@ -128,12 +126,10 @@ spec:
     name: letsencrypt
 ```
 
-**Write your values.** Create `my-values.yaml` in the repository root, outside the chart directory. Replace the hostname, the Subscription Hub address and the ingress class with yours. Find your ingress class with `kubectl get ingressclass`.
+**Write your values.** Create `my-values.yaml` in the repository root, outside the chart directory. Replace the hostname and the ingress class with yours. Find your ingress class with `kubectl get ingressclass`.
 
 ```yaml
 host: mira.example.com
-activation:
-  hubUrl: https://hub.example.com
 ingress:
   className: traefik
   tlsSecret: mira-tls
@@ -302,13 +298,13 @@ This keeps the volume claims and the `mira-secrets` Secret. Deleting the namespa
 
 | What you see | What to check |
 | --- | --- |
-| `docker compose config` names a missing setting | Fill in that setting in `.env`. All three are required. |
+| `docker compose config` names a missing setting | Fill in that setting in `.env`. Both are required. |
 | The browser reports a certificate error, or the address does not load | The hostname must resolve to this server and inbound TCP 80 and 443 must be open. See `docker compose logs --tail=80 caddy`. |
 | `api` does not become `healthy` | Wait two minutes on first start, then read `docker compose logs --tail=100 api`. |
 | The image fails to start with a platform or `exec format` error | The image runs on Linux AMD64 only. |
 | A pod stays `Pending` | Run `kubectl -n mira describe pod <name>`. An unbound volume claim points to the StorageClass. No matching node means the cluster has no Linux AMD64 node. |
 | The ingress serves the wrong certificate | The `mira-tls` Secret must exist in the `mira` namespace and cover the hostname. |
-| Activation reports **Purchase verification is currently unavailable** | Mira cannot reach the Subscription Hub. Check the address in `.env` or `my-values.yaml` and outbound HTTPS from the server. |
+| Activation reports **Purchase verification is currently unavailable** | Mira cannot reach the Subscription Hub. Allow outbound HTTPS from the server to `subs.hereai.ai`. |
 | Activation reports **Invalid key** | Copy the Product authorization code again from the order. A key that is bound to another installation cannot be reused. |
 | Sign-in is refused after activation | Create the administrator in [step 2](#2-create-the-first-administrator). Activation does not create accounts. |
 

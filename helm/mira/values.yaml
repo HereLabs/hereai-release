@@ -1,6 +1,6 @@
 host: ""
 activation:
-  hubUrl: ""
+  hubUrl: "https://subs.hereai.ai"
 ingress:
   className: traefik
   tlsSecret: mira-tls
