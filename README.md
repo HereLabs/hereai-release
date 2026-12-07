@@ -1,8 +1,6 @@
 # Install Mira
 
-This repository holds the public installation files for Mira, the HereAI workspace for running customer conversations and sales across your channels. Use it to run one Mira instance, with its PostgreSQL database and storage, on your own server or Kubernetes cluster.
-
-The application image is public. You need no registry account or token to install.
+This repository holds the installation files for Mira, the HereAI workspace for running customer conversations and sales across your channels. Use it to run one Mira instance, with its PostgreSQL database and storage, on your own server or Kubernetes cluster.
 
 | Current release | Image | Platform |
 | --- | --- | --- |
