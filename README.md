@@ -191,20 +191,20 @@ Look for a line starting with `Provisioned tenant` that names the administrator'
 
 Team sign-in opens after the installation is activated. One purchase key activates one installation.
 
-1. Buy **Mira Subscription** on Alibaba Cloud Marketplace and copy the **Product authorization code** from the order details. [Buy and find your purchase key](https://docs.hereai.io/guide/activate-mira)
+1. Buy **Mira Subscription** on Alibaba Cloud Marketplace and copy the **Product authorization code** from the order details. [Buy and find your purchase key](https://docs.hereai.ai/guide/activate-mira)
 2. Open your Mira address. On **Activate your instance**, check that the **Name** and **Instance ID** belong to the installation you mean to license.
 3. Paste the code into **Purchase key** and select **Verify key**. Check the plan and expiry date.
 4. Select **Activate this instance**. When **Mira is activated** appears, select **Sign in to Mira**.
 
 ## 4. Sign in and connect a model
 
-Sign in with the administrator account from step 2. Then open **Settings → Generation model**, enter your model provider's API key and select **Test connection**. [Connect a model](https://docs.hereai.io/guide/connect-a-model)
+Sign in with the administrator account from step 2. Then open **Settings → Generation model**, enter your model provider's API key and select **Test connection**. [Connect a model](https://docs.hereai.ai/guide/connect-a-model)
 
 From here, the product guides take over:
 
-- [Send your first reviewed reply](https://docs.hereai.io/guide/first-reviewed-reply)
-- [Connect a Telegram bot](https://docs.hereai.io/guide/connect-a-channel)
-- [Operate across channels](https://docs.hereai.io/guide/operate-across-channels)
+- [Send your first reviewed reply](https://docs.hereai.ai/guide/first-reviewed-reply)
+- [Connect a Telegram bot](https://docs.hereai.ai/guide/connect-a-channel)
+- [Operate across channels](https://docs.hereai.ai/guide/operate-across-channels)
 
 The same guides are served by your own installation at `/docs/`.
 
@@ -308,7 +308,9 @@ This keeps the volume claims and the `mira-secrets` Secret. Deleting the namespa
 | Activation reports **Invalid key** | Copy the Product authorization code again from the order. A key that is bound to another installation cannot be reused. |
 | Sign-in is refused after activation | Create the administrator in [step 2](#2-create-the-first-administrator). Activation does not create accounts. |
 
-More answers are in the [troubleshooting guide](https://docs.hereai.io/guide/troubleshooting).
+More answers are in the [troubleshooting guide](https://docs.hereai.ai/guide/troubleshooting).
+
+If the problem remains, email [support@hereai.ai](mailto:support@hereai.ai). Include your Mira address and the **Instance ID** shown on the activation page.
 
 ## Image tags
 
