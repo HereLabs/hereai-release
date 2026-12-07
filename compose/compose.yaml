@@ -15,7 +15,7 @@ services:
       Lurnet__Channels__Telegram__PollingEnabled: "true"
       Lurnet__WebsiteIngestion__CrawlerEnabled: "true"
       Lurnet__Activation__Required: "true"
-      Lurnet__Activation__HubUrl: ${MIRA_SUBSCRIPTION_HUB_URL:?Set the Subscription Hub HTTPS URL}
+      Lurnet__Activation__HubUrl: ${MIRA_SUBSCRIPTION_HUB_URL:-https://subs.hereai.ai}
       Lurnet__Auth__SignupEnabled: "false"
       Lurnet__Database__MigrateOnStartup: "true"
       Lurnet__PublicBaseUrl: https://${DOMAIN:?Set the public hostname}
