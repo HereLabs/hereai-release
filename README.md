@@ -59,6 +59,8 @@ Open `.env` in an editor and fill in both values.
 
 Keep `.env` private and keep a copy in your password manager. The database password is set when the database is first created. Changing it in `.env` later locks Mira out of its database.
 
+If an agent's mail server is on this server's private network, also add `EMAIL_ALLOW_PRIVATE_MAIL_HOSTS=true` to `.env`. Otherwise Mira refuses to connect to it.
+
 **Start Mira.**
 
 ```sh
@@ -136,6 +138,8 @@ ingress:
 ```
 
 The chart uses the cluster's default StorageClass. To use another, add `storageClassName: <name>` to the file.
+
+If an agent's mail server is on your private network, add `mailboxAllowPrivateNetworkHosts: true` to the file. Otherwise Mira refuses to connect to it.
 
 **Install.**
 

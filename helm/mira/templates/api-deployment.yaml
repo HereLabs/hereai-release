@@ -84,6 +84,8 @@ spec:
               value: "false"
             - name: Lurnet__Connect__Explorer__AllowPrivateNetworkHosts
               value: "false"
+            - name: Lurnet__Channels__Email__Mailboxes__AllowPrivateNetworkHosts
+              value: {{ .Values.mailboxAllowPrivateNetworkHosts | default false | quote }}
             - name: Lurnet__AutoPilot__AllowAutoSend
               value: "false"
             - name: Lurnet__Orleans__Enabled
