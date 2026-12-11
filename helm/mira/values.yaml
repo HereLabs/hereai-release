@@ -7,3 +7,6 @@ ingress:
 existingSecret: mira-secrets
 # Leave empty to use the cluster's default StorageClass.
 storageClassName: ""
+# Set to true when an agent's IMAP/SMTP mail server is on your private network
+# (10.x, 172.16-31.x or 192.168.x). Loopback and reserved addresses stay refused.
+mailboxAllowPrivateNetworkHosts: false
