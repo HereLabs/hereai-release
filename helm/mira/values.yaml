@@ -10,3 +10,27 @@ storageClassName: ""
 # Set to true when an agent's IMAP/SMTP mail server is on your private network
 # (10.x, 172.16-31.x or 192.168.x). Loopback and reserved addresses stay refused.
 mailboxAllowPrivateNetworkHosts: false
+# An agent can send replies on its own once it passes the release check and your team turns that
+# on for it. Set to false to have a person approve every reply on this installation.
+autoSendEnabled: true
+# Instagram, TikTok and Shopee each work through your own app on that platform. Add the app's
+# credentials to existingSecret under the keys named below, then set enabled to true. Setup steps:
+# https://docs.hereai.ai/guide/install-kubernetes#optional-settings
+instagram:
+  # Keys: instagram-app-id, instagram-app-secret, instagram-webhook-verify-token
+  enabled: false
+  loginConfigId: ""
+  publishingEnabled: false
+tiktok:
+  # Keys: tiktok-app-id, tiktok-app-secret
+  enabled: false
+  authorizationUrl: ""
+  # Verify your hostname with TikTok before you set this to true.
+  publishingEnabled: false
+shopee:
+  # Keys: shopee-partner-id, shopee-partner-key
+  enabled: false
+  # For a developer account in Mainland China, use https://openplatform.shopee.cn and
+  # https://open.shopee.cn/auth.
+  apiUrl: https://partner.shopeemobile.com
+  authorizationUrl: https://open.shopee.com/auth

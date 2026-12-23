@@ -32,6 +32,8 @@ Mira needs outbound HTTPS from the server to:
 - `subs.hereai.ai`, the HereAI Subscription Hub, for activation and periodic subscription checks.
 - Your model provider, once a model is connected.
 - `api.telegram.org`, if you connect a Telegram bot.
+- `graph.facebook.com` for Instagram, `business-api.tiktok.com` for TikTok and `partner.shopeemobile.com` for Shopee, if you connect them.
+- Your website, if an agent should read its pages.
 - Let's Encrypt, for the automatic certificate in the Docker Compose installation.
 
 ## 1A. Install with Docker Compose
@@ -50,7 +52,7 @@ cp .env.example .env
 openssl rand -hex 32
 ```
 
-Open `.env` in an editor and fill in both values.
+Open `.env` in an editor and fill in these two values. The rest of the file is optional.
 
 | Setting | Value |
 | --- | --- |
@@ -58,8 +60,6 @@ Open `.env` in an editor and fill in both values.
 | `POSTGRES_PASSWORD` | The 64-character value printed by `openssl rand -hex 32` above. |
 
 Keep `.env` private and keep a copy in your password manager. The database password is set when the database is first created. Changing it in `.env` later locks Mira out of its database.
-
-If an agent's mail server is on this server's private network, also add `EMAIL_ALLOW_PRIVATE_MAIL_HOSTS=true` to `.env`. Otherwise Mira refuses to connect to it.
 
 **Start Mira.**
 
@@ -139,8 +139,6 @@ ingress:
 
 The chart uses the cluster's default StorageClass. To use another, add `storageClassName: <name>` to the file.
 
-If an agent's mail server is on your private network, add `mailboxAllowPrivateNetworkHosts: true` to the file. Otherwise Mira refuses to connect to it.
-
 **Install.**
 
 ```sh
@@ -202,7 +200,7 @@ Team sign-in opens after the installation is activated. One purchase key activat
 
 ## 4. Sign in and connect a model
 
-Sign in with the administrator account from step 2. Then open **Settings → Generation model**, enter your model provider's API key and select **Test connection**. [Connect a model](https://docs.hereai.ai/guide/connect-a-model)
+Sign in with the administrator account from step 2. Then open **Settings → AI and connections → Generation model**, enter your model provider's API key and select **Test connection**. [Connect a model](https://docs.hereai.ai/guide/connect-a-model)
 
 From here, the product guides take over:
 
@@ -211,6 +209,22 @@ From here, the product guides take over:
 - [Operate across channels](https://docs.hereai.ai/guide/operate-across-channels)
 
 The same guides are served by your own installation at `/docs/`.
+
+## Optional settings
+
+On Docker Compose, these go in `.env`. The file you copied lists each one with a `#` in front. Remove the `#` to use it. An `.env` from 1.3.1 or earlier does not list them, so copy the lines you need from `.env.example`. On Kubernetes, they go in `my-values.yaml`.
+
+| To do this | Docker Compose | Kubernetes |
+| --- | --- | --- |
+| Have a person approve every reply | `ALLOW_AUTOMATIC_REPLIES=false` | `autoSendEnabled: false` |
+| Connect to an agent's mail server on your private network | `EMAIL_ALLOW_PRIVATE_MAIL_HOSTS=true` | `mailboxAllowPrivateNetworkHosts: true` |
+| Connect Instagram, TikTok or Shopee | The settings for that channel | `instagram`, `tiktok` or `shopee`, with the credentials in the `mira-secrets` Secret |
+
+Automatic replies are allowed by default. An agent still sends nothing by itself until it passes the release check and someone on your team turns automatic replies on for it.
+
+Instagram, TikTok and Shopee each need your own app on that platform, and the platform's approval. [Set up Instagram, TikTok and Shopee](https://docs.hereai.ai/guide/channel-apps) shows the steps there and the settings to fill in here.
+
+To apply a change, run `docker compose up -d`, or the `helm upgrade` command from [step 1B](#1b-install-with-helm).
 
 ## Back up before you store customer data
 
@@ -259,6 +273,11 @@ For recovery, use your cluster's volume backup tooling for the three volume clai
 
 Take a backup first. A new release migrates the database when it starts.
 
+**From 1.3.1 or earlier**, two defaults change. Decide before you upgrade:
+
+- **Automatic replies are now allowed.** If automatic replies were already turned on for an agent, it starts sending to customers by itself once it passes the release check. To keep a person approving every reply, first set `ALLOW_AUTOMATIC_REPLIES=false` in `.env`, or `autoSendEnabled: false` in `my-values.yaml`.
+- **Website reading now works on Kubernetes.** A website that was added earlier and never read is read after the upgrade.
+
 Docker Compose:
 
 ```sh
@@ -302,9 +321,11 @@ This keeps the volume claims and the `mira-secrets` Secret. Deleting the namespa
 
 | What you see | What to check |
 | --- | --- |
-| `docker compose config` names a missing setting | Fill in that setting in `.env`. Both are required. |
+| `docker compose config` names a missing setting | Fill in that setting in `.env`. `DOMAIN` and `POSTGRES_PASSWORD` are required. |
 | The browser reports a certificate error, or the address does not load | The hostname must resolve to this server and inbound TCP 80 and 443 must be open. See `docker compose logs --tail=80 caddy`. |
-| `api` does not become `healthy` | Wait two minutes on first start, then read `docker compose logs --tail=100 api`. |
+| `api` does not become `healthy` | Wait two minutes on first start, then read `docker compose logs --tail=100 api`. If you just changed a channel's settings, the log names the one to correct. |
+| The TikTok or Shopee row in Mira says to ask your deployment administrator | One of the channel's settings is missing or mistyped. Check them against the guide, then apply the change again. |
+| `helm upgrade` stops because the Secret has no `instagram-app-id` or a similar key | Add that key to `mira-secrets`, then run the command again. Mira keeps running in the meantime. |
 | The image fails to start with a platform or `exec format` error | The image runs on Linux AMD64 only. |
 | A pod stays `Pending` | Run `kubectl -n mira describe pod <name>`. An unbound volume claim points to the StorageClass. No matching node means the cluster has no Linux AMD64 node. |
 | The ingress serves the wrong certificate | The `mira-tls` Secret must exist in the `mira` namespace and cover the hostname. |

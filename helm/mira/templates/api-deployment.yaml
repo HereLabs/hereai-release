@@ -81,13 +81,86 @@ spec:
             - name: Lurnet__Channels__Telegram__PollingEnabled
               value: "true"
             - name: Lurnet__WebsiteIngestion__CrawlerEnabled
-              value: "false"
+              value: "true"
             - name: Lurnet__Connect__Explorer__AllowPrivateNetworkHosts
               value: "false"
+            {{- if .Values.instagram.enabled }}
+            {{- include "mira.requireSecretKeys" (dict "root" . "channel" "instagram" "keys" (list "instagram-app-id" "instagram-app-secret" "instagram-webhook-verify-token")) }}
+            {{- if kindIs "float64" .Values.instagram.loginConfigId }}
+            {{- fail "Put instagram.loginConfigId in quotes. Without them Helm changes the long number." }}
+            {{- end }}
+            - name: Lurnet__Channels__Instagram__Enabled
+              value: "true"
+            - name: Lurnet__Channels__Instagram__InboundEnabled
+              value: "true"
+            - name: Lurnet__Channels__Instagram__Provider
+              value: meta
+            - name: Lurnet__Channels__Instagram__RedirectUri
+              value: {{ printf "https://%s/api/channels/instagram/oauth/callback" .Values.host | quote }}
+            - name: Lurnet__Channels__Instagram__LoginConfigId
+              value: {{ required "Set instagram.loginConfigId to the login configuration ID from your Meta app" .Values.instagram.loginConfigId | quote }}
+            - name: Lurnet__Channels__Instagram__AppId
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: instagram-app-id
+            - name: Lurnet__Channels__Instagram__AppSecret
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: instagram-app-secret
+            - name: Lurnet__Channels__Instagram__WebhookVerifyToken
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: instagram-webhook-verify-token
+            - name: Lurnet__Channels__Instagram__ContentPublishingEnabled
+              value: {{ .Values.instagram.publishingEnabled | quote }}
+            {{- end }}
+            {{- if .Values.tiktok.enabled }}
+            {{- include "mira.requireSecretKeys" (dict "root" . "channel" "tiktok" "keys" (list "tiktok-app-id" "tiktok-app-secret")) }}
+            - name: Lurnet__Channels__TikTok__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: tiktok-app-id
+            - name: Lurnet__Channels__TikTok__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: tiktok-app-secret
+            - name: Lurnet__Channels__TikTok__AuthorizationUrl
+              value: {{ required "Set tiktok.authorizationUrl to the TikTok account holder authorization URL from your TikTok app" .Values.tiktok.authorizationUrl | quote }}
+            - name: Lurnet__Channels__TikTok__RedirectUri
+              value: {{ printf "https://%s/api/channels/tiktok/callback" .Values.host | quote }}
+            {{- if .Values.tiktok.publishingEnabled }}
+            - name: Lurnet__Channels__TikTok__MediaBaseUrl
+              value: {{ printf "https://%s" .Values.host | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.shopee.enabled }}
+            {{- include "mira.requireSecretKeys" (dict "root" . "channel" "shopee" "keys" (list "shopee-partner-id" "shopee-partner-key")) }}
+            - name: Lurnet__Connect__Shopee__PartnerId
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: shopee-partner-id
+            - name: Lurnet__Connect__Shopee__PartnerKey
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret | quote }}
+                  key: shopee-partner-key
+            - name: Lurnet__Connect__Shopee__ApiBaseUrl
+              value: {{ .Values.shopee.apiUrl | quote }}
+            - name: Lurnet__Connect__Shopee__AuthorizationUrl
+              value: {{ .Values.shopee.authorizationUrl | quote }}
+            - name: Lurnet__Connect__Shopee__RedirectUri
+              value: {{ printf "https://%s/api/explorer/shopee-shops/callback" .Values.host | quote }}
+            {{- end }}
             - name: Lurnet__Channels__Email__Mailboxes__AllowPrivateNetworkHosts
               value: {{ .Values.mailboxAllowPrivateNetworkHosts | default false | quote }}
             - name: Lurnet__AutoPilot__AllowAutoSend
-              value: "false"
+              value: {{ .Values.autoSendEnabled | quote }}
             - name: Lurnet__Orleans__Enabled
               value: "false"
             - name: Lurnet__Orleans__ClientEnabled
