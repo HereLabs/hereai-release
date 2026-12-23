@@ -1,7 +1,7 @@
 name: mira
 services:
   api:
-    image: ghcr.io/herelabs/hereai-release:1.3.1
+    image: ghcr.io/herelabs/hereai-release:1.4.0
     platform: linux/amd64
     restart: unless-stopped
     depends_on:
@@ -12,9 +12,30 @@ services:
       ASPNETCORE_URLS: http://+:8080
       Lurnet__BehindReverseProxy: "true"
       Lurnet__Workers__InProcess: "true"
-      Lurnet__Channels__Telegram__PollingEnabled: "true"
+      Lurnet__AutoPilot__AllowAutoSend: ${ALLOW_AUTOMATIC_REPLIES:-true}
       Lurnet__WebsiteIngestion__CrawlerEnabled: "true"
+      Lurnet__Channels__Telegram__PollingEnabled: "true"
       Lurnet__Channels__Email__Mailboxes__AllowPrivateNetworkHosts: ${EMAIL_ALLOW_PRIVATE_MAIL_HOSTS:-false}
+      # Instagram, TikTok and Shopee stay off until their settings are in .env.
+      Lurnet__Channels__Instagram__Enabled: ${INSTAGRAM_ENABLED:-false}
+      Lurnet__Channels__Instagram__InboundEnabled: ${INSTAGRAM_ENABLED:-false}
+      Lurnet__Channels__Instagram__Provider: meta
+      Lurnet__Channels__Instagram__RedirectUri: https://${DOMAIN}/api/channels/instagram/oauth/callback
+      Lurnet__Channels__Instagram__AppId: ${INSTAGRAM_APP_ID:-}
+      Lurnet__Channels__Instagram__AppSecret: ${INSTAGRAM_APP_SECRET:-}
+      Lurnet__Channels__Instagram__LoginConfigId: ${INSTAGRAM_LOGIN_CONFIG_ID:-}
+      Lurnet__Channels__Instagram__WebhookVerifyToken: ${INSTAGRAM_WEBHOOK_VERIFY_TOKEN:-}
+      Lurnet__Channels__Instagram__ContentPublishingEnabled: ${INSTAGRAM_PUBLISHING_ENABLED:-false}
+      Lurnet__Channels__TikTok__ClientId: ${TIKTOK_APP_ID:-}
+      Lurnet__Channels__TikTok__ClientSecret: ${TIKTOK_APP_SECRET:-}
+      Lurnet__Channels__TikTok__AuthorizationUrl: ${TIKTOK_AUTHORIZATION_URL:-}
+      Lurnet__Channels__TikTok__RedirectUri: https://${DOMAIN}/api/channels/tiktok/callback
+      Lurnet__Channels__TikTok__MediaBaseUrl: ${TIKTOK_MEDIA_BASE_URL:-}
+      Lurnet__Connect__Shopee__PartnerId: ${SHOPEE_PARTNER_ID:-0}
+      Lurnet__Connect__Shopee__PartnerKey: ${SHOPEE_PARTNER_KEY:-}
+      Lurnet__Connect__Shopee__ApiBaseUrl: ${SHOPEE_API_URL:-https://partner.shopeemobile.com}
+      Lurnet__Connect__Shopee__AuthorizationUrl: ${SHOPEE_AUTHORIZATION_URL:-https://open.shopee.com/auth}
+      Lurnet__Connect__Shopee__RedirectUri: https://${DOMAIN}/api/explorer/shopee-shops/callback
       Lurnet__Activation__Required: "true"
       Lurnet__Activation__HubUrl: ${MIRA_SUBSCRIPTION_HUB_URL:-https://subs.hereai.ai}
       Lurnet__Auth__SignupEnabled: "false"

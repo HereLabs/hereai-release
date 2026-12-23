@@ -5,3 +5,4 @@
 *.key
 *.crt
 my-values.yaml
+channel-secrets.yaml
