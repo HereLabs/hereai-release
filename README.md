@@ -4,7 +4,7 @@ This repository holds the installation files for Mira, the HereAI workspace for 
 
 | Current release | Image | Platform |
 | --- | --- | --- |
-| 1.3.1 | `ghcr.io/herelabs/hereai-release:1.3.1` | Linux AMD64 |
+| 1.4.0 | `ghcr.io/herelabs/hereai-release:1.4.0` | Linux AMD64 |
 
 ## The path from zero to a working workspace
 
@@ -342,7 +342,7 @@ If the problem remains, email [support@hereai.ai](mailto:support@hereai.ai). Inc
 Each stable release has a full version tag. The files in this repository pin the release shown at the top of this page.
 
 ```sh
-docker pull --platform linux/amd64 ghcr.io/herelabs/hereai-release:1.3.1
+docker pull --platform linux/amd64 ghcr.io/herelabs/hereai-release:1.4.0
 ```
 
 The `latest` tag moves to the newest stable release when one is published. Use a full version tag for an installation you intend to keep.
